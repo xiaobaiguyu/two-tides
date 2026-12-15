@@ -18,7 +18,7 @@ export function stageShot(name, game) {
     state.score = 1450;
     for (let i = 0; i < 4; i++) game.markFound(state.dealt[i], { silent: true, aged: 2 });
     state.timeLeft = 34;
-    state.combo = 4;
+    state.combo = 5;
     state.comboMult = 2;
     state.comboTimer = 6.5;
     state.hintsLeft = 2;
@@ -58,6 +58,9 @@ export function stageShot(name, game) {
     // The campaign summary: four scenes, stars, 39 of 39.
     game.startScene(3, 20261215);
     state.stars = [3, 3, 2, 3];
+    state.cleared = new Set([0, 1, 2, 3]);
+    state.sceneScores = [1500, 1600, 1300, 1440];
+    state.sceneScore = 0;
     state.score = 5840;
     state.bestScore = 5840;
     state.screen = 'campaign';

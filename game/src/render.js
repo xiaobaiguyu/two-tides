@@ -300,9 +300,15 @@ function drawOverlays(ctx, state, t) {
     text(ctx, `All ${scene.pick} differences found with ${Math.ceil(state.timeLeft)}s to spare`, 640, y + 162, 17, DIM, { weight: 600 });
     text(ctx, `Time bonus +${state.lastBonus} · Mistakes ${state.mistakes} · Hints used ${3 - state.hintsLeft}`, 640, y + 192, 15.5, DIM, { weight: 600 });
     text(ctx, `SCORE ${state.score.toLocaleString('en-US')}`, 640, y + 236, 26, GOLD, { weight: 900 });
-    const last = state.sceneIndex === SCENES.length - 1;
-    overlayButtons(ctx, state, last ? 'SEE THE WHOLE JOURNEY →' : `NEXT: ${SCENES[state.sceneIndex + 1].name.toUpperCase()} →`, 'Replay this scene (R)');
-  } else if (state.screen === 'timeup') {
+    const done = state.cleared.size === SCENES.length;
+    let nextName = '';
+    if (!done) {
+      let next = state.sceneIndex;
+      do { next = (next + 1) % SCENES.length; } while (state.cleared.has(next));
+      nextName = SCENES[next].name.toUpperCase();
+    }
+    overlayButtons(ctx, state, done ? 'SEE THE WHOLE JOURNEY →' : `NEXT: ${nextName} →`, 'Replay this scene (R)');
+  } else if (state.screen === 'timeup' || state.screen === 'study') {
     const scene = SCENES[state.sceneIndex];
     const left = state.dealt.length - state.found.size;
     const { y } = drawOverlayCard(ctx, 560, 460);
@@ -311,7 +317,7 @@ function drawOverlays(ctx, state, t) {
     text(ctx, 'They are circled in coral — study them, then dive back in.', 640, y + 148, 15.5, DIM, { weight: 600 });
     text(ctx, `Found ${state.found.size} / ${state.dealt.length} · Mistakes ${state.mistakes}`, 640, y + 196, 16, DIM, { weight: 700 });
     text(ctx, `SCORE ${state.score.toLocaleString('en-US')}`, 640, y + 240, 26, GOLD, { weight: 900 });
-    overlayButtons(ctx, state, 'TRY AGAIN (R)', 'Pick another scene below');
+    overlayButtons(ctx, state, 'TRY AGAIN (R)', 'Study the missed ones');
   } else if (state.screen === 'campaign') {
     const { y } = drawOverlayCard(ctx, 880, 560);
     text(ctx, 'THE WHOLE COAST, SOLVED', 640, y + 52, 36, INK, { weight: 900, spacing: 1 });
@@ -336,7 +342,7 @@ function drawOverlays(ctx, state, t) {
     text(ctx, `TOTAL SCORE ${state.score.toLocaleString('en-US')}`, 640, y + 386, 30, GOLD, { weight: 900 });
     text(ctx, state.bestScore > 0 ? `Best journey ${state.bestScore.toLocaleString('en-US')} · Replay any scene to chase three stars everywhere` : 'Replay any scene to chase three stars everywhere',
       640, y + 422, 15, DIM, { weight: 600 });
-    overlayButtons(ctx, state, 'SAIL THE COAST AGAIN', 'Keep hunting (pick a scene)');
+    overlayButtons(ctx, state, 'SAIL THE COAST AGAIN', 'Replay Rainy Bookshop Lane');
   }
 }
 
@@ -390,7 +396,7 @@ export function drawFrame(ctx, state, t) {
     state.foundOrder.forEach((diff, i) => {
       drawMarker(ctx, x0 + diff.x, PANEL_Y + diff.y, diff.r, i + 1, state.now - (state.foundAt.get(diff.id) || 0), t);
     });
-    if (state.screen === 'timeup') {
+    if (state.screen === 'timeup' || state.screen === 'study') {
       for (const diff of state.dealt) {
         if (state.found.has(diff.id)) continue;
         ctx.save();
@@ -467,10 +473,10 @@ export function drawFrame(ctx, state, t) {
   drawFooter(ctx, state);
 
   // toast line (scene intro / last find label)
-  if (state.toast && state.now - state.toast.at < 3.2 && state.screen === 'play') {
+  if (state.toast && state.now - state.toast.at < 2.6 && state.screen === 'play') {
     const age = state.now - state.toast.at;
     ctx.save();
-    ctx.globalAlpha = age < 0.25 ? age / 0.25 : age > 2.6 ? (3.2 - age) / 0.6 : 1;
+    ctx.globalAlpha = age < 0.25 ? age / 0.25 : age > 2.0 ? (2.6 - age) / 0.6 : 1;
     const w = Math.min(760, state.toast.text.length * 9.4 + 56);
     rr(ctx, 640 - w / 2, PANEL_Y + PANEL_H - 52, w, 40, 20);
     ctx.fillStyle = 'rgba(16,12,38,0.86)';
